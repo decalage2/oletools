@@ -2606,6 +2606,10 @@ class VBA_Scanner(object):
         if self.vba_strings:
             self.suspicious_keywords.append(('VBA obfuscated Strings',
                                              'VBA string expressions were detected, may be used to obfuscate strings (option --decode to see all)'))
+        # ANSI escape sequences in VBA code can hide or rewrite lines when printed to a terminal
+        if '\x1b[' in self.code:
+            self.suspicious_keywords.append(('ANSI escape codes',
+                                             'ANSI escape sequences were detected in the VBA code, may be used to hide or spoof output in a terminal'))
         # use a set to avoid duplicate keywords
         keyword_set = set()
         for keyword, description in self.autoexec_keywords:
