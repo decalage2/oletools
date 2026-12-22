@@ -760,7 +760,31 @@ CSV_SMALL_THRESH = 1024
 
 # format of dde link: program-name | arguments ! unimportant
 # can be enclosed in "", prefixed with + or = or - or cmds like @SUM(...)
-CSV_DDE_FORMAT = re.compile(r'\s*"?[=+-@](.+)\|(.+)!(.*)\s*')
+# Use negated character classes to avoid quadratic backtracking on inputs with
+# many '|' characters and no '!' (see issue #875).
+CSV_DDE_FORMAT = re.compile(r'\s*"?[=+-@]([^|\n]+)\|([^!\n]+)!(.*)\s*')
+_CSV_DDE_PREFIX = re.compile(r'\s*"?[=+-@]')
+
+
+def _match_dde_groups(text):
+    r"""Return ``(prog, args, rest)`` for a DDE formula in linear time.
+
+    Preserves the greedy last-'|' before last-'!' split semantics of the
+    original ``\s*"?[=+-@](.+)\|(.+)!(.*)\s*`` pattern without backtracking.
+    """
+    prefix = _CSV_DDE_PREFIX.match(text)
+    if not prefix:
+        return None
+    start = prefix.end()
+    line_end = text.find('\n', start)
+    line = text[start:] if line_end == -1 else text[start:line_end]
+    bang = line.rfind('!')
+    if bang < 3:
+        return None
+    pipe = line.rfind('|', 1, bang - 1)
+    if pipe < 1:
+        return None
+    return line[:pipe], line[pipe + 1:bang], line[bang + 1:]
 
 # allowed delimiters (python sniffer would use nearly any char). Taken from
 # https://data-gov.tw.rpi.edu/wiki/CSV_files_use_delimiters_other_than_commas
@@ -808,9 +832,9 @@ def process_csv(filepath):
             logger.debug('last attempt: take whole file as single unquoted '
                          'cell')
             file_handle.seek(0)
-            match = CSV_DDE_FORMAT.match(file_handle.read(CSV_SMALL_THRESH))
-            if match:
-                results.append(u' '.join(match.groups()[:2]))
+            groups = _match_dde_groups(file_handle.read(CSV_SMALL_THRESH))
+            if groups:
+                results.append(u' '.join(groups[:2]))
 
     return u'\n'.join(results)
 
@@ -834,9 +858,9 @@ def process_csv_dialect(file_handle, delimiters):
     for row in reader:
         for cell in row:
             # check if cell matches
-            match = CSV_DDE_FORMAT.match(cell)
-            if match:
-                results.append(u' '.join(match.groups()[:2]))
+            groups = _match_dde_groups(cell)
+            if groups:
+                results.append(u' '.join(groups[:2]))
     return results, dialect
 
 
@@ -864,9 +888,9 @@ def process_excel_xml(filepath):
         if formula is None:
             continue
         logger.debug(u'found cell with formula {0}'.format(formula))
-        match = re.match(XML_DDE_FORMAT, formula)
-        if match:
-            dde_links.append(u' '.join(match.groups()[:2]))
+        groups = _match_dde_groups(formula)
+        if groups:
+            dde_links.append(u' '.join(groups[:2]))
     return u'\n'.join(dde_links)
 
 

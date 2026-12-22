@@ -122,6 +122,37 @@ class TestCSV(unittest.TestCase):
         for wrap in '={0}', '@SUM({0})', '"={0}"', '+{0}', '-{0}':
             cmd = wrap.format(kernel)
             self.assertNotEqual(msodde.CSV_DDE_FORMAT.match(cmd), None)
+            self.assertIsNotNone(msodde._match_dde_groups(cmd))
+
+    def test_dde_matcher_semantics_and_redos(self):
+        """Verify greedy group semantics and linear-time handling of issue #875."""
+        import time
+        self.assertEqual(
+            msodde._match_dde_groups("=a|b|c!d"),
+            ("a|b", "c", "d"),
+        )
+        self.assertEqual(
+            msodde._match_dde_groups("=cmd|'a'!b!c"),
+            ("cmd", "'a'!b", "c"),
+        )
+        self.assertEqual(
+            msodde._match_dde_groups("=a|b|!c"),
+            ("a", "b|", "c"),
+        )
+        self.assertEqual(
+            msodde._match_dde_groups("=a|b!c\nnext"),
+            ("a", "b", "c"),
+        )
+        self.assertIsNone(msodde._match_dde_groups("=a|!x"))
+        self.assertIsNone(msodde._match_dde_groups("=|a!x"))
+        self.assertIsNone(msodde._match_dde_groups("plain text"))
+
+        payload = "=" + "|" * 100000 + "\x05\n\x05\t\x05X"
+        t0 = time.monotonic()
+        self.assertIsNone(msodde.CSV_DDE_FORMAT.match(payload))
+        self.assertIsNone(msodde._match_dde_groups(payload))
+        elapsed = time.monotonic() - t0
+        self.assertLess(elapsed, 0.5, "DDE matching took too long: {0:.3f}s".format(elapsed))
 
 
 # just in case somebody calls this file as a script
