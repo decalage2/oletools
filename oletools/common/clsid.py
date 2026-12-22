@@ -147,6 +147,7 @@ KNOWN_CLSIDS = {
     '85131630-480C-11D2-B1F9-00C04F86C324': 'scrrun.dll - JS File Host Encode Object (ProgID: JSFile.HostEncode)',
     '85131631-480C-11D2-B1F9-00C04F86C324': 'scrrun.dll - VBS File Host Encode Object (ProgID: VBSFile.HostEncode)',
     '8627E73B-B5AA-4643-A3B0-570EDA17E3E7': 'UmOutlookAddin.ButtonBar (potential exploit document CVE-2016-0042 / MS16-014)',
+    '8856F961-340A-11D0-A96B-00C04FD705A2': 'Shell.Explorer.2 - Microsoft Web Browser control',
     '88D969E5-F192-11D4-A65F-0040963251E5': 'Msxml2.DOMDocument.5.0',
     '88D969E9-F192-11D4-A65F-0040963251E5': 'Msxml2.DSOControl.5.0',
     '88D969E6-F192-11D4-A65F-0040963251E5': 'Msxml2.FreeThreadedDOMDocument.5.0',
@@ -193,7 +194,7 @@ KNOWN_CLSIDS = {
     'E8CC4CBE-FDFF-11D0-B865-00A0C9081C1D': 'MSDAORA.1 (potential exploit CVE TODO)', # TODO
     'E8CC4CBF-FDFF-11D0-B865-00A0C9081C1D': 'Loads OCI.DLL (Known Related to CVE-2015-6128)',
     # Referenced in https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-21509 :
-    'EAB22AC3-30C1-11CF-A7EB-0000C05BAE0B': 'Shell.Explorer (Known Related to CVE-2026-21509)',
+    'EAB22AC3-30C1-11CF-A7EB-0000C05BAE0B': 'Shell.Explorer.1 - Microsoft Web Browser Version 1 (Known Related to CVE-2026-21509)',
     'ECABAFC6-7F19-11D2-978E-0000F8757E2A': 'New Moniker',
     'ECABAFC9-7F19-11D2-978E-0000F8757E2A': 'Loads MQRT.DLL (Known Related to CVE-2015-6128)',
     'ECABB0C7-7F19-11D2-978E-0000F8757E2A': 'SOAP Moniker (may trigger CVE-2017-8759)',
